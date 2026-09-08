@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goldstone Dashboard Preview</title>
+<style>
+  /* ============================================================= *
+   *  Reused verbatim from the real dashboard (UCF black & gold).  *
+   *  This is a non-functional visual tour — no backend, no data.  *
+   * ============================================================= */
+  :root{ /* baby blue on black (default) */
+    --bg:#0b0e12; --panel:#141a21; --panel2:#1d2530; --border:#2c3743;
+    --text:#eef4f9; --muted:#a7bccd; --green:#5cc76a; --yellow:#8ecae6;
+    --orange:#e0a35a; --red:#f0776e; --blue:#8ecae6; --accent:#8ecae6;
+  }
+  body.light{ /* baby blue on white */
+    --bg:#ffffff; --panel:#f5f9fc; --panel2:#e8f1f8; --border:#cbdcea;
+    --text:#0d1620; --muted:#566572; --green:#1f9e4a; --yellow:#2f8fc7;
+    --orange:#c56a1f; --red:#c22f28; --blue:#2f8fc7; --accent:#2f8fc7;
+  }
+  *{box-sizing:border-box}
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--text);font-size:14px}
+  h1{font-size:16px;margin:0}
+  .btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);
+    border-radius:6px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .btn:hover{border-color:var(--blue)}
+  .btn.green{background:#1b3a24;border-color:#2c5c38;color:#d6f5df}
+  body.light .btn.green{background:#e2f5e9;border-color:#8fce9f;color:#166534}
+  .btn.gold{background:var(--accent);border-color:var(--accent);color:#06202b;font-weight:700}
+  .btn.mode-on{background:var(--accent);border-color:var(--accent);color:#06202b;font-weight:700}
+  .tb-sep{width:1px;align-self:stretch;background:var(--border);margin:0 2px}
+  .pill{background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+    padding:2px 9px;font-size:11px;color:var(--muted);margin-left:6px}
+  #dd-mode-hint{display:none;padding:5px 12px;font-size:14px;border-bottom:1px solid var(--border);
+    background:rgba(142,202,230,.10);color:var(--text)}
+  #dd-mode-hint.on{display:block}
+
+  /* modal (AWESOME) */
+  .modal-back{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;
+    align-items:center;justify-content:center}
+  .modal-back.on{display:flex}
+  .modal-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;max-width:460px;width:92%;max-height:88vh;overflow:auto;color:var(--text)}
+  .modal-card h3{margin:0 0 4px;color:var(--accent)}
+  .modal-card label{display:block;font-size:14px;color:var(--muted);margin:10px 0 3px}
+  .modal-card select,.modal-card textarea{width:100%;background:var(--panel2);
+    color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:15px}
+  .modal-row{display:flex;gap:16px;justify-content:flex-end;margin-top:16px}
+
+  /* custom hover tooltip (identical to the app's) */
+  #tip-pop{position:fixed;z-index:2000;max-width:340px;background:var(--panel);color:var(--text);
+    border:1px solid var(--accent);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.55;
+    box-shadow:0 6px 22px rgba(0,0,0,.5);pointer-events:none;display:none}
+
+  /* ---- app shell (was <body> in the real app) ---- */
+  .app-shell{height:calc(100vh - 46px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+  #header{display:flex;align-items:center;gap:14px;padding:10px 16px;
+    background:var(--panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+  #app-title{display:flex;flex-direction:column;gap:1px;margin:0;line-height:1.2}
+    .t-name{font-size:17px;font-weight:800;color:var(--accent);letter-spacing:.05em;word-spacing:.1em}
+    .t-sub{font-size:12.5px;color:var(--muted);letter-spacing:.05em;word-spacing:.1em}
+  #stats{display:flex;gap:10px;margin-left:8px;flex-wrap:wrap}
+  .stat{background:var(--panel2);border:1px solid var(--border);border-radius:8px;
+    padding:7px 16px;text-align:center;min-width:82px}
+  .stat-label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px}
+  .stat-value{display:block;font-size:24px;font-weight:800}
+  .stat-value.green{color:var(--green)} .stat-value.yellow{color:var(--yellow)}
+  .stat-value.orange{color:var(--orange)}
+  .spacer{flex:1}
+  #mode-switch{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:4px}
+  .mode-btn{background:var(--panel2);color:var(--muted);border:none;cursor:pointer;padding:6px 14px;font-size:12px;font-weight:600}
+  .mode-btn:hover{color:var(--text)}
+  .mode-btn.active{background:var(--accent);color:#06202b}
+
+  #main{display:grid;padding:12px;min-width:0;flex:1;min-height:0;
+    grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);
+    grid-template-rows:minmax(0,1.1fr) 10px minmax(0,1fr);gap:0}
+  #term-panel{grid-column:1;grid-row:1}
+  #gal-panel{grid-column:3;grid-row:1}
+  #fits-panel{grid-column:3;grid-row:1}
+  #masterlog-panel{grid-column:1;grid-row:3}
+  #review-panel{grid-column:3;grid-row:3}
+  .gutter::after{content:"";position:absolute;background:var(--border);border-radius:3px}
+  .gutter{position:relative}
+  #gutter-col{grid-column:2;grid-row:1/4}
+  #gutter-col::after{left:3px;right:3px;top:8px;bottom:8px}
+  #gutter-row{grid-column:1/4;grid-row:2}
+  #gutter-row::after{top:3px;bottom:3px;left:8px;right:8px}
+
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    display:flex;flex-direction:column;min-height:0;overflow:hidden;min-width:0}
+  .panel-title{display:flex;align-items:center;padding:9px 12px;font-weight:700;
+    border-bottom:1px solid var(--border);font-size:15px}
+  .panel-body{padding:10px;overflow:auto;flex:1;min-height:0}
+
+  /* big preview banner in place of the live terminal */
+  .preview-banner{flex:1;min-height:0;display:flex;flex-direction:column;align-items:flex-start;
+    justify-content:center;text-align:left;gap:10px;padding:20px 24px;background:
+    repeating-linear-gradient(45deg,rgba(142,202,230,.05) 0 14px,transparent 14px 28px),#0d1218;
+    border:2px dashed var(--accent);border-radius:8px;margin:8px;overflow:auto}
+  body.light .preview-banner{background:
+    repeating-linear-gradient(45deg,rgba(47,143,199,.10) 0 14px,transparent 14px 28px),#eef6fc}
+  .preview-banner .pv-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .preview-banner .pv-emoji{font-size:22px}
+  .preview-banner .pv-top b{color:var(--accent);font-size:16px;letter-spacing:.2px}
+  .preview-banner p{margin:0;max-width:520px;font-size:14.5px;line-height:1.6;color:var(--muted)}
+  .preview-banner .pv-badge{background:var(--accent);color:#06202b;font-weight:800;font-size:10.5px;
+    padding:3px 10px;border-radius:20px;letter-spacing:1px;white-space:nowrap}
+
+  /* gallery (CW) */
+  .gal-toolbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  select{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:12px}
+  .gal-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(120px,1fr);gap:10px;padding:10px;flex:1;min-height:0;overflow:auto}
+  .gal-card{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--panel2);display:flex;flex-direction:column;min-height:0}
+  .gal-cap{display:flex;justify-content:space-between;padding:4px 8px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)}
+  .gal-ph{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;
+    background:repeating-linear-gradient(135deg,rgba(142,202,230,.04) 0 10px,transparent 10px 20px)}
+  .tag{border-radius:5px;padding:0 5px;font-size:9px;font-weight:600}
+  .tag.OC{background:#173a52;color:#7cc7ff} .tag.SC{background:#243447;color:#9db9d0}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+  th{color:var(--accent);font-weight:700;position:sticky;top:0;background:var(--panel)}
+  tr:hover td{background:var(--panel2)}
+  .dec{border-radius:4px;padding:0 6px;font-weight:600}
+  .dec-A{background:#1b3a24;color:var(--green)} .dec-R{background:#3a1d1b;color:var(--red)}
+  .in-yes{color:var(--green)} .in-no{color:var(--red)}
+
+  .ptab{cursor:pointer;padding:3px 10px;border-radius:6px;color:var(--muted);font-weight:700;font-size:14px}
+  .ptab:hover{color:var(--text)}
+  .ptab.active{background:var(--panel2);color:var(--text)}
+  .obsfile-text{margin:0;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;
+    line-height:1.5;white-space:pre-wrap;color:var(--text)}
+
+  /* FITS toolbar / body (DD) */
+  #fits-toolbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  #js9-status-bar{padding:4px 12px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--border)}
+  #fits-body{flex:1;min-height:0;overflow:auto;padding:8px;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .fits-ph{color:#8a7f5a;font-size:12px;text-align:center;line-height:1.7}
+  #js9-tips{display:none;padding:8px 12px;border-bottom:1px solid var(--border);font-size:13px}
+  #js9-tips.visible{display:block}
+  .tips-grid{display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
+  .tips-key{color:var(--blue);font-weight:600}
+
+  /* ---- preview chrome (NOT part of the app) ---- */
+  #preview-bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;
+    background:linear-gradient(#10151b,#0a0e12);border-bottom:2px solid var(--accent);
+    position:sticky;top:0;z-index:500}
+  #preview-bar .brand{font-weight:800;color:var(--accent);font-size:13px;letter-spacing:.3px;white-space:nowrap}
+  #preview-bar .live-badge{background:var(--red);color:#1a0000;font-weight:800;font-size:10px;
+    padding:3px 9px;border-radius:20px;letter-spacing:1px}
+  body.light #preview-bar .live-badge{color:#fff}
+  #preview-bar .seg{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-left:auto}
+  #preview-bar .seg button{background:#121821;color:var(--muted);border:none;cursor:pointer;
+    padding:7px 13px;font-size:12px;font-weight:700}
+  #preview-bar .seg button:hover{color:var(--text)}
+  #preview-bar .seg button.on{background:var(--accent);color:#06202b}
+  #preview-bar .theme-btn{background:#121821;border:1px solid var(--border);color:var(--text);
+    border-radius:8px;cursor:pointer;padding:6px 10px;font-size:14px}
+
+  .screen{display:none}
+  .screen.on{display:block}
+
+  /* ============ LANDING screen (scoped, own gold vars) ============ */
+  #screen-landing{--gold:#8ecae6;--gold-lt:#dbeefb;--gold-met:#5b93b3;--lbg:#000;
+    background:var(--gold);min-height:calc(100vh - 46px);padding:12px;color:var(--gold-lt);
+    display:flex;flex-direction:column}
+  #screen-landing .page{background:var(--lbg);flex:1;display:flex;flex-direction:column;border-radius:4px}
+  #screen-landing a{color:var(--gold)}
+  #screen-landing h1,#screen-landing h2,#screen-landing h3{color:var(--gold);margin:0}
+  #screen-landing .wrap{flex:1;display:flex;flex-direction:column;padding:0 6vw}
+  #screen-landing .top-blank{flex:1;min-height:12vh}
+  #screen-landing .hero{text-align:center;margin-bottom:8px}
+  #screen-landing .hero h1{font-size:32px;letter-spacing:.5px;text-shadow:0 0 18px rgba(142,202,230,.25);text-wrap:balance}
+  #screen-landing .hero p{max-width:820px;margin:14px auto 0;font-size:14.5px;line-height:1.6;color:var(--gold-lt)}
+  #screen-landing .launch-wrap{text-align:center;margin:22px 0 12px}
+  #screen-landing .lbtn{background:#fff;color:#000;border:2px solid var(--gold);border-radius:10px;
+    cursor:pointer;font-weight:700;padding:10px 18px;font-size:14px}
+  #screen-landing .lbtn:hover{box-shadow:0 0 14px rgba(142,202,230,.5)}
+  #screen-landing .btn-launch{font-size:24px;padding:16px 42px;border-radius:14px;box-shadow:0 0 26px rgba(142,202,230,.35);letter-spacing:.5px}
+  #screen-landing .cols{display:flex;gap:5%;margin:26px 0 10px}
+  #screen-landing .col{flex:1 1 50%;border:1px solid var(--gold-met);border-radius:12px;padding:18px 20px;background:rgba(142,202,230,.03)}
+  #screen-landing .col h2{font-size:19px;margin-bottom:8px}
+  #screen-landing .col p{font-size:13px;line-height:1.6;color:var(--gold-lt)}
+  #screen-landing .col .lbtn{margin-top:14px}
+  #screen-landing footer{text-align:center;padding:16px 6vw;color:var(--gold-lt);font-size:14px;line-height:1.7;border-top:1px solid var(--gold-met)}
+  #screen-landing footer a{color:var(--gold);text-decoration:underline}
+  #screen-landing footer a:hover{color:#fff}
+  #screen-landing .footer-notice{display:inline-block;font-size:15px;color:var(--gold);background:rgba(142,202,230,.08);border:1px solid var(--gold-met);border-radius:8px;padding:8px 14px;margin-bottom:10px}
+  #screen-landing .footer-links{font-size:14px;line-height:1.8}
+  #screen-landing .tgt-input{background:#000;color:var(--gold-lt);border:1px solid var(--gold-met);border-radius:6px;padding:6px 10px;font-size:13px;width:150px;margin:0 6px}
+  /* mode chooser floater */
+  .float{position:fixed;top:24vh;left:50%;transform:translateX(-50%);width:min(460px,92vw);
+    background:#0a0a0a;border:2px solid var(--gold,#8ecae6);border-radius:12px;box-shadow:0 10px 50px rgba(0,0,0,.8);z-index:600;display:none;flex-direction:column}
+  .float.open{display:flex}
+  .float-bar{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#8ecae6;color:#000;border-radius:9px 9px 0 0;font-weight:800}
+  .float-bar .x{background:#000;color:#8ecae6;border:none;border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:15px;font-weight:800;order:-1}
+  .float-body{padding:16px 20px;color:#dbeefb;text-align:center}
+  .float-body p{font-size:13px;line-height:1.6}
+  .float .cbtn{background:#fff;color:#000;border:2px solid #8ecae6;border-radius:10px;cursor:pointer;font-weight:700;font-size:16px;padding:16px 24px}
+  .float .cbtn:hover{box-shadow:0 0 14px rgba(142,202,230,.5)}
+  .float .cbtn small{display:block;font-size:11px;font-weight:400;color:#444;margin-top:3px}
+
+  @media(max-width:1000px){
+    .app-shell{height:auto;overflow:visible}
+    #main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:12px}
+    #main>.panel{grid-column:1 !important;grid-row:auto !important;min-height:320px}
+    #gutter-col,#gutter-row{display:none}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div id="preview-bar">
+  <span class="brand">🔭 Goldstone Radar Data Dashboard</span>
+  <span class="live-badge">PREVIEW · NOT LIVE</span>
+  <div class="seg">
+    <button id="seg-landing" class="on" onclick="showScreen('landing')">Landing</button>
+    <button id="seg-cw" onclick="showScreen('cw')">CW dashboard</button>
+    <button id="seg-dd" onclick="showScreen('dd')">Delay‑Doppler dashboard</button>
+  </div>
+  <button class="theme-btn" onclick="toggleTheme()" data-tip="Switch the dashboard between its dark and light themes (the real app has this toggle too).">🌓</button>
+</div>
+
+<!-- ============================ LANDING ============================ -->
+<section id="screen-landing" class="screen on">
+  <div class="page">
+    <div class="wrap">
+      <div class="top-blank"></div>
+      <div class="hero">
+        <h1>Goldstone Radar Data Dashboard · for solar‑system objects</h1>
+        <p>Open, inspect, and select Goldstone DSS‑14 radar data of a solar‑system target —
+           <b>continuous‑wave (CW)</b> and <b>delay‑Doppler</b> — to build the <code>.obs</code>
+           dataset file used by <b>SHAPE</b>. Two pipelines run in a browser terminal: the
+           <b>CW</b> pipeline displays the Doppler echo <b>spectra</b>, and the
+           <b>delay‑Doppler</b> pipeline shows the data as <b>FITS</b> images. You
+           <b>approve or reject</b> every dataset to decide what goes into the obsfile.</p>
+        <div style="margin-top:16px;font-size:13px">
+          <span style="color:#8ecae6">🔭 Working on a specific target?</span>
+          <input class="tgt-input" placeholder="e.g. Florence" data-tip="Type your target's name; it appears across the dashboard title. (Preview — not saved here.)">
+          <button class="lbtn" style="padding:6px 14px" data-tip="Preview only — in the app this saves the target name.">Set name</button>
+        </div>
+      </div>
+      <div class="launch-wrap">
+        <button class="lbtn btn-launch" onclick="openMode()" data-tip="Opens the mode chooser — pick CW or Delay‑Doppler to enter the dashboard.">🚀 Launch Dashboard</button>
+      </div>
+      <div class="cols">
+        <div class="col">
+          <h2>📋 Instructions</h2>
+          <p>How to use the dashboard start to finish: what you need in hand (data paths,
+             scripts, DS9 for delay‑Doppler), where your data must live, and every step
+             from Settings to a finished obsfile.</p>
+          <button class="lbtn" onclick="openFloat('inst')" data-tip="Opens the full step-by-step instructions (draggable window in the real app).">Open Instructions →</button>
+        </div>
+        <div class="col">
+          <h2>📖 README</h2>
+          <p>What the dashboard is, the two modes, the inputs it reads and outputs it
+             writes, the processing flow, and the math behind the derived quantities.</p>
+          <button class="lbtn" onclick="openFloat('readme')" data-tip="Opens the README with the science + math (draggable window in the real app).">Open README →</button>
+        </div>
+      </div>
+    </div>
+    <footer>
+  <div class="footer-notice">This is an <b>alpha</b> version — use with caution. Questions or comments? Email us at <a href="mailto:apophis@ucf.edu">apophis@ucf.edu</a></div>
+  <div class="footer-links">
+    <a href="https://fsi.ucf.edu" target="_blank" rel="noopener">Florida Space Institute</a> &nbsp;·&nbsp;
+    <a href="https://fsi.ucf.edu/planetary-radar/" target="_blank" rel="noopener">#TeamRadar</a> &nbsp;·&nbsp;
+    <a href="https://gssr.jpl.nasa.gov/" target="_blank" rel="noopener">Goldstone DSS‑14 radar</a> &nbsp;·&nbsp;
+    built with <a href="https://claude.ai" target="_blank" rel="noopener">Claude AI</a> —
+    <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Opus 4.8</a>,
+    <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Fable</a>,
+    <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Sonnet</a> &amp;
+    <a href="https://www.anthropic.com/claude" target="_blank" rel="noopener">Haiku</a></div>
+    </footer>
+  </div>
+
+  <!-- mode chooser floater -->
+  <div class="float" id="fl-mode">
+    <div class="float-bar"><button class="x" onclick="closeMode()">✕</button><span>🚀 Choose a mode to start</span></div>
+    <div class="float-body">
+      <p>Which observations will you work with first? You can switch anytime inside the dashboard.</p>
+      <div style="display:flex;gap:16px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        <button class="cbtn" onclick="startMode('cw')">CW<small>Doppler spectra</small></button>
+        <button class="cbtn" onclick="startMode('dd')">Delay‑Doppler<small>FITS images</small></button>
+      </div>
+    </div>
+  </div>
+  <!-- instructions / readme floaters (short) -->
+  <div class="float" id="fl-inst" style="width:min(640px,92vw);max-height:74vh">
+    <div class="float-bar"><button class="x" onclick="closeFloat('inst')">✕</button><span>📋 Instructions</span></div>
+    <div class="float-body" style="text-align:left;overflow:auto">
+      <p style="color:#dbeefb">Set your paths in <b>⚙ Settings</b>, pick a mode, <b>▶ Start</b> the pipeline,
+        pick a dataset, inspect it (CW plots / DD FITS), then <b>approve or reject</b>. The obsfile tabs fill
+        as you go; the combined tab merges CW + DD chronologically. <i>(Full text ships in the app + README.)</i></p>
+    </div>
+  </div>
+  <div class="float" id="fl-readme" style="width:min(640px,92vw);max-height:74vh">
+    <div class="float-bar"><button class="x" onclick="closeFloat('readme')">✕</button><span>📖 README</span></div>
+    <div class="float-body" style="text-align:left;overflow:auto">
+      <p style="color:#dbeefb">Builds SHAPE <code>.obs</code> radar datasets from Goldstone DSS‑14 data in two modes.
+        Includes the math: CW bin width/band from <code>cw.cfg</code>, Doppler bandwidth → rotation period
+        <code>P = 4·π·D·cos(δ)/(λ·B)</code>, and diameter from absolute magnitude
+        <code>D = 1329/√(albedo)·10^(−H/5)</code>. <i>(Full README ships with the app.)</i></p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DELAY-DOPPLER DASHBOARD ==================== -->
+<section id="screen-dd" class="screen">
+  <div class="app-shell">
+    <div id="header">
+      <h1 id="app-title" data-tip="The target you're working on (set in Settings). It appears in the title and across the dashboard, and tags the obsfiles and saved records.">
+        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect Delay‑Doppler observations for Florence</span></h1>
+      <span class="pill">preview</span>
+      <div id="mode-switch" data-tip="Switch the whole dashboard between CW (Doppler spectra) and Delay-Doppler (FITS images). Each mode runs its own pipeline and shows its own viewer; both feed the single combined obsfile.">
+
+        <button class="mode-btn" onclick="showScreen('cw')">CW</button>
+        <button class="mode-btn active" onclick="showScreen('dd')">Delay‑Doppler</button>
+      </div>
+      <div id="stats">
+        <div class="stat" data-tip="Total number of delay-Doppler datasets found in the masterlog for this target (the rows you can inspect).">
+          <span class="stat-label">Total Obs</span><span class="stat-value">18</span></div>
+        <div class="stat" data-tip="How many datasets you have Accepted so far (approved in the terminal). Rejected ones are excluded from the obsfile.">
+          <span class="stat-label">Accepted</span><span class="stat-value green">11</span></div>
+        <div class="stat" data-tip="How many accepted sets are actually written into the obsfile right now. (Accepted-but-not-yet-written rows are flagged in the table.)">
+          <span class="stat-label">In obsfile</span><span class="stat-value orange">9</span></div>
+        <div class="stat" data-tip="How many images you flagged with ⭐ Awesome Data — the count of saved records in dd_obj_loc_fits.jsonl (see the ⭐ Awesome Data tab).">
+          <span class="stat-label">Awesome</span><span class="stat-value yellow">2</span></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="openSettings()" data-tip="Open Settings to enter your data paths (run dir, masterlog, scripts, DS9 path). Saved once and reused every launch.">⚙ Settings</button>
+      <button class="btn" onclick="showScreen('landing')" data-tip="Go back to the landing page.">🏠 Landing</button>
+    </div>
+    <div id="main">
+      <!-- terminal -> preview banner -->
+      <div class="panel" id="term-panel">
+        <div class="panel-title" data-tip="The live terminal where the pipeline runs. You press ▶ Start, then answer its prompts — pick a dataset, then Accept / Reject each one. It's a real shell (PTY) running the CW or delay-Doppler obsfile-maker script; the script's output and your typed answers appear here.">🖥️ Pipeline terminal</div>
+        <div class="preview-banner">
+          <div class="pv-top"><span class="pv-badge">PREVIEW ONLY</span><span class="pv-emoji">🖥️</span><b>No live terminal in this tour</b></div>
+          <p>In the real dashboard this panel is a <b>live terminal</b> running the delay‑Doppler
+             pipeline: press <b>▶ Start</b>, pick a dataset, and <b>approve / reject</b> each frame.
+             This page runs nothing and has no data loaded — it only shows what the platform looks like.</p>
+        </div>
+      </div>
+      <div class="gutter" id="gutter-col"></div>
+      <!-- FITS viewer -->
+      <div class="panel" id="fits-panel">
+        <div class="panel-title" data-tip="Delay-Doppler mode viewer. Each processed frame is a FITS image shown here in the in-browser JS9 viewer (grayscale, log scale). Load one, then use the toolbar to zoom, mark points (x,y + SNR), set delay/Doppler extents, draw signal/companion boxes, and flag keepers with ⭐ Awesome Data.">🔭 FITS Viewer · JS9 <div class="spacer"></div>
+          <span style="font-size:11px;color:var(--muted)">map.20170829‑p1…fits (example)</span></div>
+        <div id="fits-toolbar">
+          <select data-tip="Pick a data folder — a DOY / dss14 delay-Doppler subfolder that holds .fits maps."><option>DOY 241 · rng_early (23 fits)</option></select>
+          <select data-tip="Pick a .fits map from the selected folder to open it."><option>— .fits file —</option></select>
+          <button class="btn" data-tip="Rescan the data tree for delay-Doppler folders.">↻</button>
+          <button class="btn" data-tip="Open a box to type/paste the full path to any FITS/map file and load it directly.">⤓ Load by path</button>
+          <button class="btn" data-tip="Flip the image top-to-bottom (vertical mirror). Press again to flip back.">⇅ Flip</button>
+          <button class="btn" data-tip="Zoom in (or scroll the mouse wheel over the image).">🔍+</button>
+          <button class="btn" data-tip="Zoom out (or scroll down over the image).">🔍−</button>
+          <button class="btn" data-tip="Fit the whole image back into the panel (reset zoom).">⤢ Fit</button>
+          <span class="tb-sep"></span>
+          <button class="btn" id="pmode-point" onclick="pMode('point')" data-tip="📍 Point mode — then click a spot on the echo to record its image coordinates (x,y) and the signal value / SNR at that pixel.">📍 Point</button>
+          <button class="btn" id="pmode-delay" onclick="pMode('delay')" data-tip="↕ Delay extent — click TWO places up/down the image (the y / delay axis); the span between them is the delay extent, in rows.">↕ Delay</button>
+          <button class="btn" id="pmode-doppler" onclick="pMode('doppler')" data-tip="↔ Doppler extent — click the LEFT then RIGHT edge of the echo (the x / Doppler axis); the span is the Doppler extent, in columns.">↔ Doppler</button>
+          <span class="tb-sep"></span>
+          <button class="btn" data-tip="📦 Drop a GREEN box on the brightest pixel. Drag/resize it over the echo — reads its corners plus max/mean/sum of the pixels inside.">📦 Signal box</button>
+          <button class="btn" data-tip="➕ Add an ORANGE box for a secondary / tertiary companion echo. Add as many as there are companions.">➕ Companion</button>
+          <span class="tb-sep"></span>
+          <button class="btn" data-tip="↶ Undo the last thing you added — a point, an extent click, or an extent.">↶ Undo</button>
+          <button class="btn" data-tip="✕ Remove everything on this image — points, extents and boxes. Saved data is untouched.">✕ Clear</button>
+          <button class="btn gold" style="font-size:11.5px" onclick="openAwesome()" data-tip="⭐ Flag this image as a keeper: rate it with the team image-quality code (1–5, plus shape R/E/B/A/I for 3–5), then save a full record — file path, your points (x,y+SNR), delay & Doppler extents, and signal/companion boxes — to the standalone dd_obj_loc_fits.jsonl catalog (see the ⭐ Awesome Data tab).">⭐ Awesome Data</button>
+          <span style="flex:1"></span>
+          <button class="btn" onclick="toggleTips()" data-tip="Show / hide the quick reference of what each interaction does.">?</button>
+        </div>
+        <div id="js9-tips">
+          <div class="tips-grid">
+            <span class="tips-key">📍 Point</span><span>Click a spot → logs image x,y + signal value (SNR)</span>
+            <span class="tips-key">↕ Delay</span><span>Click two places up/down → delay extent (rows)</span>
+            <span class="tips-key">↔ Doppler</span><span>Click left then right → Doppler extent (cols)</span>
+            <span class="tips-key">📦 / ➕ box</span><span>Drop a box on the echo / a companion; drag &amp; resize</span>
+            <span class="tips-key">⭐ Awesome Data</span><span>Rate (image-quality code 1–5) &amp; save everything</span>
+          </div>
+        </div>
+        <div id="js9-status-bar">JS9: preview — no image loaded</div>
+        <div id="fits-body">
+          <div class="fits-ph">🛰️  Delay–Doppler FITS renders here (grayscale)<br>
+            In the tour there's no data — hover the toolbar buttons above to see what each does.</div>
+        </div>
+      </div>
+      <div class="gutter" id="gutter-row"></div>
+      <!-- masterlog -->
+      <div class="panel" id="masterlog-panel">
+        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the non-CW / delay-Doppler rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the Florence header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (delay‑Doppler, no CW)</div>
+        <div class="panel-body" style="padding:0">
+          <table>
+            <thead><tr><th>✓</th><th>#</th><th>DOY</th><th>UTC Start → End</th><th>Setup</th><th>Runs</th></tr></thead>
+            <tbody>
+              <tr><td>✓</td><td>1</td><td>241</td><td>07:36 → 08:10</td><td>rng_early</td><td>4</td></tr>
+              <tr><td>✓</td><td>2</td><td>241</td><td>08:20 → 08:55</td><td>proc_FFT2048</td><td>3</td></tr>
+              <tr><td></td><td>3</td><td>242</td><td>08:05 → 08:40</td><td>rng</td><td>5</td></tr>
+              <tr><td>✓</td><td>4</td><td>242</td><td>08:50 → 09:25</td><td>rng</td><td>2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- review / obsfile tabs -->
+      <div class="panel" id="review-panel">
+        <div class="panel-title">
+          <span class="ptab active" id="pt-sets" onclick="pTab('sets')" data-tip="Your per-dataset decisions (Accept / Reject) and whether each is in the obsfile yet. This mirrors the review CSV the pipeline writes to your data folder; accepted sets are the ones written into the obsfile.">🗂 Review / Sets</span>
+          <span class="ptab" id="pt-obs" onclick="pTab('obs')" data-tip="This mode's obsfile — the accepted delay-Doppler sets in SHAPE .obs format. Saved as obsfile_dd.txt in your data folder.">📄 dd_obsfile.txt</span>
+          <span class="ptab" id="pt-comb" onclick="pTab('comb')" data-tip="obsfile.txt — the single combined obsfile: this mode's CW and delay-Doppler sets merged in chronological order.">🔀 obsfile.txt</span>
+          <span class="ptab" id="pt-awe" onclick="pTab('awe')" data-tip="Saved delay-Doppler object-location marks (dd_obj_loc_fits.jsonl) — everything you flagged with ⭐ Awesome Data.">⭐ Awesome Data</span>
+        </div>
+        <div class="panel-body" id="pb-sets" style="padding:0">
+          <table>
+            <thead><tr><th>Insp</th><th>Done</th><th>DOY</th><th>Sub</th><th>Decision</th><th>In Obs</th></tr></thead>
+            <tbody>
+              <tr><td>👁</td><td>✓</td><td>241</td><td>rng_early</td><td><span class="dec dec-A">Accept</span></td><td class="in-yes">yes</td></tr>
+              <tr><td>👁</td><td>✓</td><td>241</td><td>proc_FFT2048</td><td><span class="dec dec-A">Accept</span></td><td class="in-yes">yes</td></tr>
+              <tr><td>👁</td><td>✓</td><td>242</td><td>rng</td><td><span class="dec dec-R">Reject</span></td><td class="in-no">no</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-body" id="pb-obs" style="display:none">
+          <pre class="obsfile-text">{DATA FILE FOR SHAPE .obs  Source: Florence_Goldstone_dd.obs}
+
+              30 {number of sets}
+
+{Set (indice) [1]  DOY: 241  Setup: 1us  mode: map  DOY 241 1us FFT map*}
+-1 {is mpi node responsible for this set}
+ c 0.0e+00 c 0.0e+00 c 0.0e+00 {Euler angle offsets}
+ c 0.0e+00 c 0.0e+00 c 0.0e+00 {spin vector offsets}
+delay-doppler {set type}
+              2 {radar scattering law for this set}
+              4  {number of ephemeris points}
+{ yr mo dd hh mm ss     ra        dec       dist}
+2017  8 29  7  0  0 322.10126 -24.66729 0.05357602287897
+2017  8 29  7 30  0 322.04897 -24.51932 0.05349888467937
+2017  8 29  8  0  0 321.99678 -24.37063 0.05342268644549
+2017  8 29  8 30  0 321.94481 -24.22126 0.05334741308987
+8560.000000 {transmitter frequency (MHz)}
+255 1.0 1 1 short  {delay: # rows, pixel height (usec), spb, stride, code}
+2048 0.9574 1181.74 1025 2048.0 {dop: # cols, pixel width (Hz), COM col, DC col, fftlen}
+   … (frame lines, then the next set …)</pre>
+        </div>
+        <div class="panel-body" id="pb-comb" style="display:none">
+          <pre class="obsfile-text">{COMBINED CW + DD DATA FILE FOR SHAPE .obs}
+
+              34 {number of sets}
+
+{--- source: DD  ·  t0: 2017-08-29 07:34:27 ---}
+{Set (indice) [1]  DOY: 241  Setup: 1us  mode: map  DOY 241 1us FFT map*}
+delay-doppler {set type}
+   … (delay-Doppler set as above) …
+
+{--- source: CW  ·  t0: 2017-08-29 07:04:47 ---}
+{Set DOY 241 cw OC law 2 mode sum}
+doppler {set type}
+   … (Doppler set) …
+
+  Ordering: first the earliest DD set, then the earliest CW set,
+  then every remaining set strictly by t0 (start time).</pre>
+        </div>
+        <div class="panel-body" id="pb-awe" style="display:none;padding:0">
+          <div style="padding:6px 10px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">
+            <b>2</b> saved mark records · <span style="opacity:.7">…/SEND/dd_obj_loc_fits.jsonl</span></div>
+          <table style="font-size:11.5px">
+            <thead><tr><th>Saved</th><th>File</th><th>Q</th><th>Shape</th><th>Pts (x,y·SNR)</th><th>Delay ext</th><th>Doppler ext</th><th>Signal box</th></tr></thead>
+            <tbody>
+              <tr><td>2026‑09‑03 14:22</td><td>map.201708…p1.fits</td><td style="text-align:center;font-weight:700;color:var(--accent)">4</td><td style="text-align:center">E</td><td>(128,64)·31.2</td><td>31 rows [48–78]</td><td>21 cols [110–130]</td><td>[110,48→130,78] max 44.1</td></tr>
+              <tr><td>2026‑09‑03 14:31</td><td>map.201708…p1.fits</td><td style="text-align:center;font-weight:700;color:var(--accent)">5</td><td style="text-align:center">I</td><td>(140,70)·52.8</td><td>40 rows [40–80]</td><td>26 cols [100,132]</td><td>[100,40→132,80] max 61.0</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= CW DASHBOARD ========================= -->
+<section id="screen-cw" class="screen">
+  <div class="app-shell">
+    <div id="header">
+      <h1 id="app-title" data-tip="The target you're working on (set in Settings). It appears in the title and across the dashboard, and tags the obsfiles and saved records.">
+        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect CW observations for Florence</span></h1>
+      <span class="pill">preview</span>
+      <div id="mode-switch" data-tip="Switch the whole dashboard between CW (Doppler spectra) and Delay-Doppler (FITS images). Each mode runs its own pipeline and shows its own viewer; both feed the single combined obsfile.">
+
+        <button class="mode-btn active" onclick="showScreen('cw')">CW</button>
+        <button class="mode-btn" onclick="showScreen('dd')">Delay‑Doppler</button>
+      </div>
+      <div id="stats">
+        <div class="stat" data-tip="Total number of CW (continuous-wave / Doppler) datasets found in the masterlog for this target.">
+          <span class="stat-label">CW Obs</span><span class="stat-value">24</span></div>
+        <div class="stat" data-tip="How many CW datasets you have Accepted so far (approved in the terminal). Rejected ones are excluded from the obsfile.">
+          <span class="stat-label">Accepted</span><span class="stat-value green">15</span></div>
+        <div class="stat" data-tip="How many accepted CW sets are actually written into the obsfile right now.">
+          <span class="stat-label">In obsfile</span><span class="stat-value orange">13</span></div>
+        <div class="stat" data-tip="How many spectra you flagged with ⭐ Awesome Data — the count of saved CW records in the shared catalog (see the ⭐ Awesome Data tab).">
+          <span class="stat-label">Awesome</span><span class="stat-value yellow">3</span></div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" onclick="openSettings()" data-tip="Open Settings to enter your data paths (run dir, masterlog, CW + Marshall scripts, ephemeris). Saved once and reused every launch.">⚙ Settings</button>
+      <button class="btn" onclick="showScreen('landing')" data-tip="Go back to the landing page.">🏠 Landing</button>
+    </div>
+    <div id="main">
+      <div class="panel" id="term-panel">
+        <div class="panel-title" data-tip="The live terminal where the pipeline runs. You press ▶ Start, then answer its prompts — pick a dataset, then Accept / Reject each one. It's a real shell (PTY) running the CW or delay-Doppler obsfile-maker script; the script's output and your typed answers appear here.">🖥️ Pipeline terminal</div>
+        <div class="preview-banner">
+          <div class="pv-top"><span class="pv-badge">PREVIEW ONLY</span><span class="pv-emoji">🖥️</span><b>No live terminal in this tour</b></div>
+          <p>In the real dashboard this is a <b>live terminal</b> running the CW pipeline
+             (Dr. Marshall's spectrum script): press <b>▶ Start</b>, pick a dataset, set the
+             signal limits, and <b>approve / reject</b>. This page runs nothing — it just shows
+             the layout.</p>
+        </div>
+      </div>
+      <div class="gutter" id="gutter-col"></div>
+      <div class="panel" id="gal-panel">
+        <div class="panel-title" data-tip="CW mode viewer. Dr. Marshall's script renders each dataset's Doppler echo spectra (power vs. frequency) as PNGs shown here — OC (scattering law 2) and SC (law 3). Click a plot to open the interactive spectrum, set the signal limits, and capture ⭐ Awesome Data (Max/Min SNR, Doppler left/right, BW).">🖼️ Spectrum gallery <div class="spacer"></div>
+          <span style="font-size:11px;color:var(--muted)">Doppler power vs. frequency</span></div>
+        <div class="gal-toolbar">
+          <select data-tip="Choose a CW dataset (masterlog row) to view its spectrum plots."><option>DOY 241 · cw (4 runs)</option></select>
+          <button class="btn" data-tip="Reload the plot gallery for this dataset.">↻ Refresh</button>
+          <button class="btn" data-tip="Open the interactive spectrum — click the LEFT and RIGHT edges of the echo (like setting the CW signal limits) to read the values.">📈 Interactive spectrum</button>
+          <button class="btn gold" style="font-size:11.5px" onclick="openCwAwesome()" data-tip="⭐ Flag this spectrum as a keeper. Uses the interactive plot to capture Max SNR, Min SNR, Doppler left, Doppler right, and the bandwidth (BW = right − left), then saves them the same way as delay-Doppler — to the shared catalog (spreadsheet + jsonl).">⭐ Awesome Data</button>
+          <span style="flex:1"></span>
+          <span style="font-size:11px;color:var(--muted)">OC = law 2 · SC = law 3</span>
+        </div>
+        <div class="gal-grid">
+          <div class="gal-card"><div class="gal-cap"><span>run 1</span><span class="tag OC">OC</span></div><div class="gal-ph">spectrum plot (preview)</div></div>
+          <div class="gal-card"><div class="gal-cap"><span>run 1</span><span class="tag SC">SC</span></div><div class="gal-ph">spectrum plot (preview)</div></div>
+          <div class="gal-card"><div class="gal-cap"><span>run 2</span><span class="tag OC">OC</span></div><div class="gal-ph">spectrum plot (preview)</div></div>
+          <div class="gal-card"><div class="gal-cap"><span>run 2</span><span class="tag SC">SC</span></div><div class="gal-ph">spectrum plot (preview)</div></div>
+        </div>
+      </div>
+      <div class="gutter" id="gutter-row"></div>
+      <div class="panel" id="masterlog-panel">
+        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the CW rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the Florence header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (CW only)</div>
+        <div class="panel-body" style="padding:0">
+          <table>
+            <thead><tr><th>✓</th><th>#</th><th>DOY</th><th>UTC Start → End</th><th>Setup</th><th>Runs</th></tr></thead>
+            <tbody>
+              <tr><td>✓</td><td>1</td><td>241</td><td>06:50 → 07:20</td><td>cw</td><td>4</td></tr>
+              <tr><td>✓</td><td>2</td><td>241</td><td>07:25 → 07:55</td><td>cw_early</td><td>4</td></tr>
+              <tr><td></td><td>3</td><td>242</td><td>07:10 → 07:40</td><td>cw</td><td>6</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel" id="review-panel">
+        <div class="panel-title">
+          <span class="ptab active" id="cpt-sets" onclick="cTab('sets')" data-tip="Your per-dataset decisions (Accept / Reject) and whether each is in the obsfile yet. This mirrors the CW review CSV (v1cw_obsfmkr_data.csv) the pipeline writes; accepted sets are the ones written into the obsfile.">🗂 Review / Sets</span>
+          <span class="ptab" id="cpt-obs" onclick="cTab('obs')" data-tip="This mode's obsfile — the accepted CW / Doppler sets in SHAPE .obs format. Saved as obsfile_cw.txt in your data folder.">📄 cw_obsfile.txt</span>
+          <span class="ptab" id="cpt-comb" onclick="cTab('comb')" data-tip="obsfile.txt — the single combined obsfile: this mode's CW and delay-Doppler sets merged chronologically.">🔀 obsfile.txt</span>
+          <span class="ptab" id="cpt-awe" onclick="cTab('awe')" data-tip="Saved CW object measurements (⭐ Awesome Data) — Max/Min SNR, Doppler left/right and BW captured from the interactive spectrum. Written to the same shared catalog (spreadsheet + jsonl) as delay-Doppler.">⭐ Awesome Data</span>
+        </div>
+        <div class="panel-body" id="cpb-sets" style="padding:0">
+          <table>
+            <thead><tr><th>Insp</th><th>Done</th><th>DOY</th><th>Pol</th><th>Law</th><th>Decision</th><th>In Obs</th></tr></thead>
+            <tbody>
+              <tr><td>👁</td><td>✓</td><td>241</td><td>OC</td><td>2</td><td><span class="dec dec-A">Accept</span></td><td class="in-yes">yes</td></tr>
+              <tr><td>👁</td><td>✓</td><td>241</td><td>SC</td><td>3</td><td><span class="dec dec-A">Accept</span></td><td class="in-yes">yes</td></tr>
+              <tr><td>👁</td><td>✓</td><td>242</td><td>OC</td><td>2</td><td><span class="dec dec-R">Reject</span></td><td class="in-no">no</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-body" id="cpb-obs" style="display:none">
+          <pre class="obsfile-text">{CW/Doppler DATA FILE FOR SHAPE .obs}
+
+              4 {number of sets}
+
+{Set DOY 241 cw OC law 2 mode sum}
+ 1 {is mpi node responsible for this set}
+ c 0.0e+00 c 0.0e+00 c 0.0e+00 {Euler angle offsets}
+ c 0.0e+00 c 0.0e+00 c 0.0e+00 {spin vector offsets}
+doppler {set type}
+              2 {radar scattering law for this set}
+              5  {number of ephemeris points}
+{ yr mo dd hh mm ss     ra        dec       dist}
+2017  8 29  6  0  0 322.20582 -24.96109 0.05373313176580
+2017  8 29  6 30  0 322.15358 -24.81455 0.05365410660069
+2017  8 29  7  0  0 322.10126 -24.66729 0.05357602287897
+2017  8 29  7 30  0 322.04897 -24.51932 0.05349888467937
+2017  8 29  8  0  0 321.99678 -24.37063 0.05342268644549
+8560.000000 {transmitter frequency (MHz)}
+81 5.000000 41.000000  {dop: # bins, bin width (Hz), COM bin}
+2017 08 29 07 04 47 {t0 of delcor poly}
+   … (frame lines, then the next set: SC law 3 …)</pre>
+        </div>
+        <div class="panel-body" id="cpb-comb" style="display:none">
+          <pre class="obsfile-text">{COMBINED CW + DD DATA FILE FOR SHAPE .obs}
+
+              34 {number of sets}
+
+{--- source: DD  ·  t0: 2017-08-29 07:34:27 ---}
+{Set (indice) [1]  DOY: 241  Setup: 1us  mode: map …}
+delay-doppler {set type}
+   … (delay-Doppler set) …
+
+{--- source: CW  ·  t0: 2017-08-29 07:04:47 ---}
+{Set DOY 241 cw OC law 2 mode sum}
+doppler {set type}
+   … (Doppler set) …
+
+  Ordering: first the earliest DD set, then the earliest CW set,
+  then every remaining set strictly by t0 (start time).</pre>
+        </div>
+        <div class="panel-body" id="cpb-awe" style="display:none;padding:0">
+          <div style="padding:6px 10px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--border)">
+            <b>3</b> saved CW mark records · <span style="opacity:.7">…/SEND/dd_obj_loc_fits.jsonl (shared)</span></div>
+          <table style="font-size:11.5px">
+            <thead><tr><th>Saved</th><th>Dataset</th><th>Pol</th><th>Max SNR</th><th>Min SNR</th><th>Dop left</th><th>Dop right</th><th>BW (Hz)</th><th>Note</th></tr></thead>
+            <tbody>
+              <tr><td>2026‑09‑03 15:02</td><td>DOY 241 cw</td><td>OC</td><td style="font-weight:700;color:var(--accent)">31.4</td><td>2.1</td><td>−128</td><td>+132</td><td style="font-weight:700">260</td><td>strong echo</td></tr>
+              <tr><td>2026‑09‑03 15:05</td><td>DOY 241 cw</td><td>SC</td><td style="font-weight:700;color:var(--accent)">18.9</td><td>1.6</td><td>−120</td><td>+126</td><td style="font-weight:700">246</td><td></td></tr>
+              <tr><td>2026‑09‑03 15:20</td><td>DOY 242 cw</td><td>OC</td><td style="font-weight:700;color:var(--accent)">27.0</td><td>1.9</td><td>−131</td><td>+129</td><td style="font-weight:700">260</td><td>clean</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AWESOME modal (static preview) -->
+<div id="awesome-modal" class="modal-back" onclick="if(event.target===this)closeAwesome()">
+  <div class="modal-card">
+    <h3>⭐ Awesome Data</h3>
+    <div style="font-size:12px;color:var(--muted)">map.20170829…p1.fits  (Florence, DD)</div>
+    <label>Image-quality code <span style="color:var(--muted)">(team radar rating)</span></label>
+    <select id="pv-q" onchange="pvShape()">
+      <option value="">— choose 1–5 —</option>
+      <option value="1">1 — not resolved / Doppler-only</option>
+      <option value="2">2 — not resolved / Doppler-only</option>
+      <option value="3">3 — resolved delay-Doppler</option>
+      <option value="4">4 — resolved, more coverage</option>
+      <option value="5">5 — high-resolution, several days</option>
+    </select>
+    <div id="pv-shape-wrap" style="display:none">
+      <label>Shape category <span style="color:var(--muted)">(codes 3–5)</span></label>
+      <select><option>R — round</option><option>E — elongated</option><option>B — bifurcated</option><option>A — angular</option><option>I — irregular</option></select>
+    </div>
+    <label>Note <span style="color:var(--muted)">(optional)</span></label>
+    <textarea rows="2" placeholder="anything notable about this image…"></textarea>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5">
+      Saves file path, points (x,y+SNR), delay &amp; Doppler extents, and signal/companion boxes to
+      <b>dd_obj_loc_fits.jsonl</b>. <i>Preview — nothing is saved here.</i></div>
+    <div class="modal-row">
+      <button class="btn" onclick="closeAwesome()">Close</button>
+      <button class="btn gold" onclick="closeAwesome()">💾 Save to catalog</button>
+    </div>
+  </div>
+</div>
+
+<!-- CW Awesome Data modal (static preview) -->
+<div id="cw-awesome-modal" class="modal-back" onclick="if(event.target===this)closeCwAwesome()">
+  <div class="modal-card">
+    <h3>⭐ Awesome Data — CW spectrum</h3>
+    <div style="font-size:12px;color:var(--muted)">DOY 241 · cw · OC (law 2)  (Florence)</div>
+    <p style="font-size:12px;color:var(--muted);margin:10px 0 4px">Captured from the interactive spectrum
+      — click the <b>left</b> and <b>right</b> edges of the echo (the same clicks you use to set the CW signal limits):</p>
+    <table style="width:100%;font-size:12.5px">
+      <tbody>
+        <tr><td>Max SNR</td><td style="text-align:right;font-weight:700;color:var(--accent)">31.4</td></tr>
+        <tr><td>Min SNR</td><td style="text-align:right">2.1</td></tr>
+        <tr><td>Doppler left</td><td style="text-align:right">−128 Hz</td></tr>
+        <tr><td>Doppler right</td><td style="text-align:right">+132 Hz</td></tr>
+        <tr><td><b>Bandwidth</b> &nbsp;(BW = right − left)</td><td style="text-align:right;font-weight:700">260 Hz</td></tr>
+      </tbody>
+    </table>
+    <label>Note <span style="color:var(--muted)">(optional)</span></label>
+    <textarea rows="2" placeholder="anything notable about this spectrum…"></textarea>
+    <div style="font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.5">
+      Saved <b>the same way as delay-Doppler</b> — one record (dataset, Max/Min SNR, Doppler left/right, BW)
+      appended to the shared catalog (spreadsheet + <b>dd_obj_loc_fits.jsonl</b>). <i>Preview — nothing is saved here.</i></div>
+    <div class="modal-row">
+      <button class="btn" onclick="closeCwAwesome()">Close</button>
+      <button class="btn gold" onclick="closeCwAwesome()">💾 Save to catalog</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal (static preview) -->
+<div id="settings-modal" class="modal-back" onclick="if(event.target===this)closeSettings()">
+  <div class="modal-card" style="max-width:520px">
+    <h3>⚙ Settings — data paths</h3>
+    <p style="font-size:12px;color:var(--muted);margin:6px 0 2px">Saved once (to <code>data/config.json</code>) and reused every launch.
+      Both modes are configured here. <i>Preview — fields are shown filled with the Florence example; nothing is saved.</i></p>
+    <label>Asteroid name</label>
+    <input value="Florence" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <label>CW · Run directory <span style="color:var(--muted)">(folder that contains ./proc)</span></label>
+    <input value="…/Goldstone/SEND" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <label>CW · Masterlog CSV</label>
+    <input value="…/SEND/obsfmkr_masterlogwithghost.csv" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <label>CW · Pipeline &amp; Marshall scripts &nbsp;·&nbsp; Ephemeris .eph</label>
+    <input value="v1cw_goldstone_obs_file_maker.py · Goldstone_CW_v6.py · florence.eph" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" checked disabled>
+      Delay-Doppler reuses CW's run dir, masterlog &amp; proc root</label>
+    <label>DD · SAOImage DS9 path <span style="color:var(--muted)">(required for delay-Doppler)</span></label>
+    <input value="/Applications/SAOImageDS9.app/Contents/MacOS/ds9" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <div class="modal-row">
+      <button class="btn" onclick="closeSettings()">Close</button>
+      <button class="btn green" onclick="closeSettings()">✓ Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // custom hover tooltip (same behaviour as the app)
+  (function(){
+    const pop=document.createElement('div'); pop.id='tip-pop'; document.body.appendChild(pop);
+    let cur=null;
+    function place(e){ const pad=14, r=pop.getBoundingClientRect();
+      let x=e.clientX+pad, y=e.clientY+pad;
+      if(x+r.width>window.innerWidth-8) x=e.clientX-r.width-pad;
+      if(y+r.height>window.innerHeight-8) y=e.clientY-r.height-pad;
+      pop.style.left=Math.max(4,x)+'px'; pop.style.top=Math.max(4,y)+'px'; }
+    document.addEventListener('mouseover',e=>{ const t=e.target.closest&&e.target.closest('[data-tip]');
+      if(t){ cur=t; pop.textContent=t.getAttribute('data-tip'); pop.style.display='block'; place(e); } });
+    document.addEventListener('mousemove',e=>{ if(cur) place(e); });
+    document.addEventListener('mouseout',e=>{ if(cur && (!e.relatedTarget || !cur.contains(e.relatedTarget))){ cur=null; pop.style.display='none'; } });
+  })();
+
+  function showScreen(name){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+    document.getElementById('screen-'+name).classList.add('on');
+    ['landing','cw','dd'].forEach(n=>document.getElementById('seg-'+n).classList.toggle('on',n===name));
+    closeMode(); window.scrollTo(0,0);
+  }
+  function toggleTheme(){ document.body.classList.toggle('light'); }
+
+  // landing interactions
+  function openMode(){ document.getElementById('fl-mode').classList.add('open'); }
+  function closeMode(){ const m=document.getElementById('fl-mode'); if(m) m.classList.remove('open'); }
+  function startMode(m){ showScreen(m); }
+  function openFloat(w){ document.getElementById('fl-'+w).classList.add('open'); }
+  function closeFloat(w){ document.getElementById('fl-'+w).classList.remove('open'); }
+
+  // DD toolbar (visual only)
+  function pMode(m){
+    const btn=document.getElementById('pmode-'+m);
+    const wasOn=btn.classList.contains('mode-on');
+    ['point','delay','doppler'].forEach(x=>document.getElementById('pmode-'+x).classList.remove('mode-on'));
+    if(!wasOn){ btn.classList.add('mode-on');
+      document.getElementById('js9-status-bar').textContent='Preview — '+m+' mode selected (no image to click in this tour).'; }
+    else{ document.getElementById('js9-status-bar').textContent='JS9: preview — no image loaded'; }
+  }
+  function toggleTips(){ document.getElementById('js9-tips').classList.toggle('visible'); }
+
+  // review tabs (DD)
+  function pTab(t){ ['sets','obs','comb','awe'].forEach(x=>{
+      document.getElementById('pb-'+x).style.display = x===t?'':'none';
+      document.getElementById('pt-'+x).classList.toggle('active', x===t); }); }
+  // review tabs (CW)
+  function cTab(t){ ['sets','obs','comb','awe'].forEach(x=>{
+      document.getElementById('cpb-'+x).style.display = x===t?'':'none';
+      document.getElementById('cpt-'+x).classList.toggle('active', x===t); }); }
+
+  // AWESOME modals
+  function openAwesome(){ document.getElementById('awesome-modal').classList.add('on'); }
+  function closeAwesome(){ document.getElementById('awesome-modal').classList.remove('on'); }
+  function openCwAwesome(){ document.getElementById('cw-awesome-modal').classList.add('on'); }
+  function closeCwAwesome(){ document.getElementById('cw-awesome-modal').classList.remove('on'); }
+  function pvShape(){ const q=+document.getElementById('pv-q').value;
+    document.getElementById('pv-shape-wrap').style.display=(q>=3)?'':'none'; }
+  // Settings modal
+  function openSettings(){ document.getElementById('settings-modal').classList.add('on'); }
+  function closeSettings(){ document.getElementById('settings-modal').classList.remove('on'); }
+
+  // draggable floaters (landing)
+  document.querySelectorAll('.float').forEach(fl=>{
+    const bar=fl.querySelector('.float-bar'); let sx,sy,ox,oy,drag=false;
+    bar.addEventListener('mousedown',e=>{ if(e.target.classList.contains('x')) return;
+      drag=true; const r=fl.getBoundingClientRect(); fl.style.transform='none';
+      fl.style.left=r.left+'px'; fl.style.top=r.top+'px'; sx=e.clientX; sy=e.clientY; ox=r.left; oy=r.top; e.preventDefault(); });
+    document.addEventListener('mousemove',e=>{ if(!drag)return;
+      fl.style.left=(ox+e.clientX-sx)+'px'; fl.style.top=(oy+e.clientY-sy)+'px'; });
+    document.addEventListener('mouseup',()=>{drag=false;});
+  });
+</script>
+</body>
+</html>
