@@ -6,7 +6,7 @@ and delay-Doppler (FITS images). It runs on your own computer; this repository o
 
 This repository holds static pages only:
 
-- `preview.html` - a visual tour of the landing page and the two dashboard modes. Buttons do not run the pipeline.
+- `index.html` (this page) - a visual tour of the landing page and the two dashboard modes. Buttons do not run the pipeline.
 - `help/` - the help pages: the pipeline map (wheel), the help assistant, the glossary and the radar calculators.
   Open `help/index.html` to start.
 - `inventory/` - the CO101 data inventory (Goldstone DSS-14, September 2009): what was scanned, the sample images, and the sum and wrap images.
