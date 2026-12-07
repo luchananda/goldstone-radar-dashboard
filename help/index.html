@@ -1,0 +1,56 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Goldstone radar dashboard help</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#ffffff;color:#0a0a0b;font:16px/1.55 Inter,system-ui,-apple-system,sans-serif}
+.sbanner{position:sticky;top:0;z-index:50;margin:16px 16px 0;padding:14px 20px;background:#0a0a0b;color:#ffffff;border-radius:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.sb-title{font:800 24px/1.2 Inter,system-ui,sans-serif;color:#ffffff;text-transform:uppercase;letter-spacing:.02em}
+.sb-btns{display:flex;flex-wrap:wrap;gap:10px}
+.sb-btns a{display:inline-block;padding:9px 18px;border-radius:999px;background:#89cff0;color:#0a0a0b;text-decoration:none;font:700 15px Inter,system-ui,sans-serif}
+.sb-btns a[aria-current=page]{outline:3px solid #ffffff;outline-offset:2px}
+.sb-btns a:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.main{padding:20px 16px 60px;max-width:1280px;margin:0 auto}
+h1{font:800 clamp(26px,3.6vw,40px)/1.1 Inter,sans-serif;margin:8px 0 6px}
+h2{font:800 24px/1.2 Inter,sans-serif;margin:34px 0 12px;color:#0a0a0b;border-bottom:3px solid #89cff0;padding-bottom:6px}
+.lead{color:#3b4450;max-width:76ch;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1000px}
+.grid.hub{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1040px}
+.hubcard{transition:transform .15s ease,box-shadow .15s ease}
+.hubcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0a0a0b33}
+.hubcard .emo{font-size:40px;line-height:1.1;margin-bottom:8px}
+.hubcard h3 a{color:#0a0a0b;text-decoration:none}
+.hubcard .open{font-weight:700}
+@media(max-width:760px){.grid,.grid.hub{grid-template-columns:minmax(0,1fr)!important}.card.eq,.card.calc{grid-template-columns:minmax(0,1fr)!important}.card.calc{grid-column:auto}.inputs label{grid-template-columns:minmax(0,1fr)}.inputs input{width:100%}.sb-title{font-size:19px}}
+.card.eq,.card.calc{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.card.calc{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.cl,.cr{min-width:0}
+.card{background:#ffffff;border:2px solid #d4af37;border-radius:14px;padding:16px 18px;box-shadow:0 1px 0 #00000010}
+.eqno{font:700 12px ui-monospace,Menlo,monospace;color:#0a0a0b;background:#89cff0;display:inline-block;padding:3px 8px;border-radius:6px;margin-bottom:8px}
+.eqf{font:600 16px/1.5 ui-monospace,Menlo,monospace;color:#0a0a0b;background:#f3f8fc;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+.card h3{font:800 18px/1.3 Inter,sans-serif;margin:0 0 8px}
+.card h4{font:700 14px Inter,sans-serif;margin:12px 0 4px;color:#3b4450;text-transform:uppercase;letter-spacing:.03em}
+.what{margin:8px 0 4px;color:#3b4450}
+.vars{margin:0;padding-left:18px;font-size:14.5px}
+.vars li{margin:3px 0}
+.sym{font:700 14px ui-monospace,Menlo,monospace}
+.unit{color:#5b6573;font-size:13px}
+.use,.ex{font-size:14.5px;margin:10px 0 0}
+.vl{color:#0a0a0b;text-decoration:underline;text-decoration-color:#89cff0;text-decoration-thickness:3px;text-underline-offset:3px}
+.vl:hover{background:#89cff0}
+.cal,.links a{display:inline-block;margin-top:10px;font-weight:700;color:#0a0a0b;background:#89cff0;padding:5px 12px;border-radius:999px;text-decoration:none;font-size:14px}
+.inputs{display:grid;gap:6px}
+.inputs label{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:14.5px}
+.inputs label span{display:block;min-width:0}
+.inputs input{width:120px;font:15px ui-monospace,Menlo,monospace;padding:6px 8px;border:1.5px solid #d4af37;border-radius:8px;background:#fff;color:#0a0a0b}
+.res{font:800 22px/1.2 Inter,sans-serif;margin-top:12px;color:#0a0a0b}
+.res span{background:#fff5d6;padding:0 6px;border-radius:6px}
+.sub{font:500 13px Inter,sans-serif;color:#3b4450}
+dt{font-weight:700;margin-top:12px;scroll-margin-top:90px}
+dd{margin:2px 0 0;color:#1c2430}
+dt:target{background:#fff5d6;outline:3px solid #d4af37}
+.gi{break-inside:avoid;padding:4px 0 10px;border-bottom:1px solid #e6ebf2}
+.card{scroll-margin-top:100px}
+.card{min-width:0}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px 36px}
+.gl section h3{font:800 18px Inter,sans-serif;margin:0 0 4px;padding-bottom:6px;border-bottom:3px solid #d4af37}
+.tlink{font-size:13.5px;margin-top:4px}
+.tlink a{color:#0a0a0b;font-weight:700;background:#89cff0;padding:2px 8px;border-radius:999px;text-decoration:none;margin-right:4px}
+.note{color:#3b4450;font-size:14px}
+</style></head><body><header class="sbanner"><div class="sb-title">Help: start here</div><nav class="sb-btns" aria-label="Sections"><a href="wheel_help_with_buttons.html" aria-current="page">Help (wheel)</a><a href="radar_calculators.html">Radar Calculators</a><a href="glossary.html">Glossary</a></nav></header><main class="main"><p class="lead">Help for the Goldstone radar dashboard. Start with the pipeline map, ask the assistant, or go straight to the calculators and the glossary.</p><div class="grid hub"><article class="card hubcard"><div class="emo">&#10067;</div><h3><a href="wheel_help_with_buttons.html">How the pipeline works</a></h3><p>A map of the whole procedure: ten phases and 66 steps, from what to have ready to the finished obs file. Click a slice of the wheel to open its card.</p><p><a class="open" href="wheel_help_with_buttons.html">Open</a></p></article><article class="card hubcard"><div class="emo">&#129302; &#128172;</div><h3><a href="wheel_help_with_buttons.html?chat=1">Help assistant</a></h3><p>Ask a question in plain words, or type the prompt you see on the screen. The assistant answers from the same help as the pages.</p><p><a class="open" href="wheel_help_with_buttons.html?chat=1">Open</a></p></article><article class="card hubcard"><div class="emo">&#128218; &#128214;</div><h3><a href="glossary.html">Glossary</a></h3><p>Every dotted word in the help, the terms the calculators use, and each equation variable.</p><p><a class="open" href="glossary.html">Open</a></p></article><article class="card hubcard"><div class="emo">&#128208; &#128225; &#129518;</div><h3><a href="radar_calculators.html">Radar Calculators</a></h3><p>Each calculator with its equation, every variable with its unit and meaning, a worked example and live inputs.</p><p><a class="open" href="radar_calculators.html">Open</a></p></article></div></main></body></html>
