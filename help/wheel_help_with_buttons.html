@@ -77,24 +77,6 @@ details.ctx .meth .eqn{display:grid;grid-template-columns:minmax(0,1fr) auto;mar
 .tickrow input{width:22px;height:22px;accent-color:var(--ink)}
 .btn{font:800 14.5px/1 var(--sans);padding:11px 16px;border:2px solid var(--rule);background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;min-height:42px}
 .spacer{flex:1}
-/* review bar: approve / reject / comment on every block */
-.rblock{position:relative}
-.rv{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding-top:6px;border-top:1px dotted var(--rule);font:12.5px/1.2 var(--sans);color:var(--ink)}
-.ph-head .rv{border-top-color:#0d162033;color:#0d1620}
-.rv button{font:600 12.5px/1 var(--sans);border:1px solid var(--rule);background:var(--panel2);color:var(--ink);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:30px}
-.ph-head .rv button{background:#ffffffb3;color:#0d1620;border-color:#0d162033}
-.rv button.ok.on{background:var(--greensoft);border-color:var(--green);color:var(--green)}
-.rv button.no.on{background:var(--redsoft);border-color:var(--red);color:var(--red)}
-.rv button.cm.on{border-color:var(--accent);color:var(--accent)}
-.rv .rvs{color:var(--muted);font-size:12px}
-.rv form{flex-basis:100%;display:none;gap:6px;flex-direction:column;margin-top:4px}
-.rv.open form{display:flex}
-.rv textarea{font:14px/1.4 var(--sans);background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;padding:8px;min-height:70px;resize:vertical}
-.rv form .row{display:flex;gap:6px;justify-content:flex-end}
-.rv form button[type=submit]{background:var(--accent);color:var(--onacc);border-color:var(--accent);font-weight:700}
-.rv .past{flex-basis:100%;font-size:12.5px;color:var(--muted);margin:2px 0 0;padding-left:10px;border-left:3px solid var(--accent)}
-.rvsum{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--rule);border-radius:8px;padding:8px 12px;margin:14px 0 0;font-size:13.5px}
-.rvsum b{color:var(--accent)}
 /* chat */
 .chat{position:fixed;top:0;right:0;bottom:0;width:var(--chatw);display:flex;flex-direction:column;background:var(--card);border-left:2px solid var(--rule);box-shadow:-10px 0 30px #0000000f;z-index:20;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-right:env(safe-area-inset-right,0px);transform:translateX(0);transition:transform .3s ease}
 body:not(.chat-open) .chat{transform:translateX(105%)}
@@ -133,14 +115,13 @@ svg text{font-family:var(--sans)}button,input,select,textarea{font-family:inheri
 <script>(function(){function place(){var b=document.querySelector('.sbanner');if(!b)return;document.documentElement.style.setProperty('--chat-top',(b.getBoundingClientRect().bottom+40)+'px');}place();addEventListener('resize',place);var btn=document.getElementById('sb-chat');btn.addEventListener('click',function(){var open=document.body.classList.toggle('chat-open');btn.setAttribute('aria-expanded',open?'true':'false');});})();</script>
 <div class="page"><div class="wrap">
   
-  <div class="rblock" data-rid="intro-lead" data-label="Intro: opening sentence"><p class="lead">This page explains, step by step, how the dashboard turns your Goldstone radar data into the obs file that SHAPE reads, for CW or delay‑Doppler, for any target.</p><div class="rvslot"></div></div>
+  <div><p class="lead">This page explains, step by step, how the dashboard turns your Goldstone radar data into the obs file that SHAPE reads, for CW or delay‑Doppler, for any target.</p></div>
   <div class="intro">
-    <div class="box rblock" data-rid="intro-what" data-label="Intro: What this page is"><h2>What this page is</h2><p>A map of the whole procedure: ten phases and 66 steps, from what to have ready to the finished obs file, and an assistant that knows every question the pipeline asks.</p><div class="rvslot"></div></div>
-    <div class="box rblock" data-rid="intro-find" data-label="Intro: What you will find"><h2>What you will find</h2><ul><li>What each step does</li><li>What it reads and what it writes</li><li>The exact prompt you will see, your answers and what each one does</li><li>Cautions, the equations behind the numbers, and a tick box to track your progress</li></ul><div class="rvslot"></div></div>
-    <div class="box rblock" data-rid="intro-how" data-label="Intro: How to use it"><h2>How to use it</h2><ul><li>Click a slice of the wheel, then a step, to open its card.</li><li>Or ask the assistant on the right: answer its questions, or type the prompt you see in the terminal.</li><li>Arrow keys move between phases.</li></ul><div class="rvslot"></div></div>
+    <div class="box"><h2>What this page is</h2><p>A map of the whole procedure: ten phases and 66 steps, from what to have ready to the finished obs file, and an assistant that knows every question the pipeline asks.</p></div>
+    <div class="box"><h2>What you will find</h2><ul><li>What each step does</li><li>What it reads and what it writes</li><li>The exact prompt you will see, your answers and what each one does</li><li>Cautions, the equations behind the numbers, and a tick box to track your progress</li></ul></div>
+    <div class="box"><h2>How to use it</h2><ul><li>Click a slice of the wheel, then a step, to open its card.</li><li>Or ask the assistant on the right: answer its questions, or type the prompt you see in the terminal.</li><li>Arrow keys move between phases.</li></ul></div>
   </div>
   <p style="margin:6px 0 0;color:var(--muted)"><span class="m cw">CW</span><span class="m dd">DD</span><span class="m a">ALL</span><span style="color:var(--you);font-weight:800">▌ your decision</span></p>
-  <div class="rvsum" id="rvsum">Review: loading…</div>
   <div class="main" id="app"></div>
 </div></div>
 
@@ -210,27 +191,27 @@ function card(sel){
   const K = 'step-' + sel[0], L = 'Step ' + sel[0] + ' ' + sel[4];
   const nodes = (BYSTEP[sel[0]] || []).map(id => N[id]).filter(n => n.o && n.o.length);
   const prompts = [...new Set(nodes.flatMap(n => (n.keys || []).filter(k => !k.startsWith('python3'))))].slice(0, 3);
-  const decide = sel[3] === 'y' ? `<h4>Your decision</h4><div class="decide rblock">${nodes.length ? nodes.slice(0,2).map(n => `<div class="q">${esc(n.q)}</div>${n.h ? `<p style="margin:4px 0">${esc(n.h)}</p>` : ''}<div class="ans">${n.o.map(o => `<div><b>${esc(o[0])}</b><span>${esc(o[1])}</span></div>`).join('')}</div>`).join('<hr style="border:0;border-top:1px dashed var(--you);margin:12px 0">') : '<div class="q">The pipeline waits for your answer here.</div>'}${prompts.length ? `<p style="margin:10px 0 0;font-weight:800">You will see:</p>${prompts.map(k => `<div class="prompt">${esc(k)}</div>`).join('')}` : ''}${RB(K+':decide',L+' · your decision')}</div>` : '';
+  const decide = sel[3] === 'y' ? `<h4>Your decision</h4><div class="decide">${nodes.length ? nodes.slice(0,2).map(n => `<div class="q">${esc(n.q)}</div>${n.h ? `<p style="margin:4px 0">${esc(n.h)}</p>` : ''}<div class="ans">${n.o.map(o => `<div><b>${esc(o[0])}</b><span>${esc(o[1])}</span></div>`).join('')}</div>`).join('<hr style="border:0;border-top:1px dashed var(--you);margin:12px 0">') : '<div class="q">The pipeline waits for your answer here.</div>'}${prompts.length ? `<p style="margin:10px 0 0;font-weight:800">You will see:</p>${prompts.map(k => `<div class="prompt">${esc(k)}</div>`).join('')}` : ''}</div>` : '';
   const eqs = (EQMAP[sel[0]] || []).map(k => ({e: EQ[k-1], v: EQV[k] || []})).map(({e, v}) => `<div class="eq"><span>${e[1]}</span><small>(${e[2]}) ${e[0]}</small></div><ul class="vars">${v.map(x => `<li><b>${x[0]}</b> ${x[1]} <i>[${x[2]}]</i></li>`).join('')}</ul>`).join('');
   const nb = S.findIndex(s => s === sel);
-  return `<div class="card fade" id="card" tabindex="-1"><div class="k">Step ${sel[0]} · ${P[sel[1]]}</div><div class="rblock"><h3>${MB(sel[2])}${sel[4]}</h3>
-  <p>${sel[5]}</p>${RB(K+':desc',L+' · description')}</div>
-  <div class="io"><div><b>Reads</b><span>${sel[6]}</span></div><div><b>Produces</b><span>${sel[7]}</span></div><div><b>Who acts</b><span>${WHO[sel[3]]}</span></div></div>${RB(K+':io',L+' · reads / produces / who')}
+  return `<div class="card fade" id="card" tabindex="-1"><div class="k">Step ${sel[0]} · ${P[sel[1]]}</div><div><h3>${MB(sel[2])}${sel[4]}</h3>
+  <p>${sel[5]}</p></div>
+  <div class="io"><div><b>Reads</b><span>${sel[6]}</span></div><div><b>Produces</b><span>${sel[7]}</span></div><div><b>Who acts</b><span>${WHO[sel[3]]}</span></div></div>
   ${decide}
-  ${CAUT[sel[0]] ? `<div class="caution rblock"><b>Caution.</b> ${CAUT[sel[0]]}${RB(K+':caution',L+' · caution')}</div>` : ''}
-  ${eqs ? `<div class="rblock"><h4>The numbers behind it</h4>${eqs}${RB(K+':eq',L+' · equations')}</div>` : ''}
-  <details class="ctx"><summary>In context: ${ctxOf(sel)[0]}</summary><div class="meth rblock">${ctxOf(sel)[1]}${RB(K+':context',L+' · in context: '+METH[METHFOR(sel)][0])}</div></details>
+  ${CAUT[sel[0]] ? `<div class="caution"><b>Caution.</b> ${CAUT[sel[0]]}</div>` : ''}
+  ${eqs ? `<div><h4>The numbers behind it</h4>${eqs}</div>` : ''}
+  <details class="ctx"><summary>In context: ${ctxOf(sel)[0]}</summary><div class="meth">${ctxOf(sel)[1]}</div></details>
   <div class="tickrow"><label><input type="checkbox" data-done="${sel[0]}" ${st.done.has(sel[0])?'checked':''}> Done</label><span class="spacer"></span>
   ${nb > 0 ? `<button class="btn" data-go="${S[nb-1][0]}">← ${S[nb-1][0]}</button>` : ''}${nb < S.length-1 ? `<button class="btn" data-go="${S[nb+1][0]}">${S[nb+1][0]} →</button>` : ''}
   <button class="btn" data-askabout="${sel[0]}">💬 Ask about this step</button></div></div>`;
 }
 function panel(){
-  if (st.ph === null) return '<div class="rblock" style="padding:18px"><p>Click a phase on the wheel to open its steps.</p></div>';
+  if (st.ph === null) return '<div style="padding:18px"><p>Click a phase on the wheel to open its steps.</p></div>';
   const steps = S.filter(s => s[1] === st.ph); const sel = steps.find(s => s[0] === st.step) || steps[0]; const c = '#bfe6ff';
-  return `<div class="ph-head fade rblock" style="background:${c}"><div class="k">Phase ${st.ph+1} of ${P.length}</div><h2>${P[st.ph]}</h2><p>${ABOUT[st.ph]}</p>${RB('phase-'+(st.ph+1),'Phase '+P[st.ph])}</div>
+  return `<div class="ph-head fade" style="background:${c}"><div class="k">Phase ${st.ph+1} of ${P.length}</div><h2>${P[st.ph]}</h2><p>${ABOUT[st.ph]}</p></div>
   <div class="steps">${steps.map(s => `<button class="${s[3]==='y'?'you':''} ${s===sel?'on':''} ${st.done.has(s[0])?'done':''}" data-step="${s[0]}" style="background:color-mix(in srgb, ${c} ${s===sel?100:55}%, white)"><span class="n">${s[0]}</span><span>${MB(s[2])}${s[4]}</span></button>`).join('')}</div>${card(sel)}`;
 }
-function draw(){ app.innerHTML = `<div class="wheelbox">${wheel()}</div><div>${panel()}</div>`; if (typeof paintRV === 'function') paintRV(); }
+function draw(){ app.innerHTML = `<div class="wheelbox">${wheel()}</div><div>${panel()}</div>`; }
 function goStep(n, scroll){ const s = S.find(x => x[0] === n); if (!s) return; st.ph = s[1]; st.step = n; draw(); if (scroll) { const c = document.getElementById('card'); if (c && c.scrollIntoView) { c.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); } } }
 function setPh(i){ st.ph = ((i ?? 0) + P.length) % P.length; st.step = null; draw(); }
 app.addEventListener('click', e => {
@@ -277,41 +258,6 @@ document.getElementById('chat-close').addEventListener('click', () => document.b
 document.getElementById('launch').addEventListener('click', openChat);
 document.getElementById('chat-restart').addEventListener('click', greet);
 
-
-/* ---------- review: approve / reject / comment, saved for Claude ---------- */
-const REV = {}; let DB = null, dbState = 'connecting';
-const rkey = id => id.replace(/[^A-Za-z0-9_-]/g, '_');
-function RB(id, label){ return `<div class="rv" data-rv="${esc(id)}" data-label="${esc(label)}"></div>`; }
-function paintOne(el){ const id = el.dataset.rv, r = REV[id] || {}, open = el.classList.contains('open');
-  const cs = r.comments || [];
-  el.innerHTML = `<button type="button" class="ok ${r.status==='approved'?'on':''}" data-rva="approved" aria-pressed="${r.status==='approved'}">✓ Approve</button><button type="button" class="no ${r.status==='rejected'?'on':''}" data-rva="rejected" aria-pressed="${r.status==='rejected'}">✕ Reject</button><button type="button" class="cm ${open?'on':''}" data-rva="comment">💬 Comment${cs.length?' ('+cs.length+')':''}</button><span class="rvs"></span>${cs.map(c => `<div class="past">${esc(c.text)}</div>`).join('')}<form><textarea placeholder="What should change in this block?" aria-label="Comment on this block"></textarea><div class="row"><button type="button" data-rva="cancel">Cancel</button><button type="submit">Submit</button></div></form>`;
-  if (el._msg) el.querySelector('.rvs').textContent = el._msg; }
-function paintRV(){ document.querySelectorAll('.rvslot').forEach(sl => { const b = sl.closest('.rblock'); sl.outerHTML = RB(b.dataset.rid, b.dataset.label); });
-  document.querySelectorAll('[data-rv]').forEach(paintOne); summary(); }
-function summary(){ const v = Object.values(REV); const a = v.filter(r => r.status==='approved').length, rj = v.filter(r => r.status==='rejected').length, c = v.reduce((n,r) => n + (r.comments||[]).length, 0);
-  const where = dbState === 'ok' ? 'Saved online: Claude reads them when you say so.' : dbState === 'local' ? 'Not connected: saved in this browser only. Use “Copy all” and paste them to Claude.' : 'Connecting…';
-  document.getElementById('rvsum').innerHTML = `<span>Your review:</span><b>${a} approved</b><b style="color:var(--red)">${rj} rejected</b><b style="color:var(--you)">${c} comments</b><span style="color:var(--muted)">${where}</span>${dbState==='local' ? '<button type="button" class="btn" id="rvcopy" style="min-height:30px;padding:6px 12px">Copy all</button>' : ''}`; }
-function excerpt(el){ const b = el.closest('.rblock'); if (!b) return ''; const c = b.cloneNode(true); c.querySelectorAll('.rv').forEach(x => x.remove()); return c.textContent.replace(/\s+/g,' ').trim().slice(0, 400); }
-async function save(id, el, msg){ const r = REV[id]; r.block = id; r.label = el.dataset.label; r.excerpt = excerpt(el); r.updated = new Date().toISOString();
-  if (DB) { try { await DB.collection('reviews').doc(rkey(id)).set(r); el._msg = msg; } catch (e) { el._msg = 'Not saved (' + (e && e.code || 'error') + ')'; } }
-  else { try { localStorage.setItem('helpReview', JSON.stringify(REV)); } catch (e) {} el._msg = msg + ' (this browser only)'; }
-  document.querySelectorAll(`[data-rv="${CSS.escape(id)}"]`).forEach(paintOne); summary(); }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-rva]'); if (!b) { if (e.target.id === 'rvcopy') { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(Object.values(REV), null, 1)); e.target.textContent = 'Copied'; } return; }
-  const el = b.closest('[data-rv]'), id = el.dataset.rv, act = b.dataset.rva; REV[id] = REV[id] || {status: null, comments: []};
-  if (act === 'comment') { el.classList.toggle('open'); paintOne(el); const t = el.querySelector('textarea'); if (t && el.classList.contains('open')) t.focus(); return; }
-  if (act === 'cancel') { el.classList.remove('open'); paintOne(el); return; }
-  REV[id].status = REV[id].status === act ? null : act; save(id, el, REV[id].status ? (act === 'approved' ? 'Approved ✓' : 'Rejected') : 'Cleared');
-});
-document.addEventListener('submit', e => { const f = e.target.closest('.rv form'); if (!f) return; e.preventDefault(); const el = f.closest('[data-rv]'), id = el.dataset.rv;
-  const t = f.querySelector('textarea').value.trim(); if (!t) return; REV[id] = REV[id] || {status: null, comments: []}; REV[id].comments = (REV[id].comments || []).concat([{text: t, at: new Date().toISOString()}]);
-  el.classList.remove('open'); save(id, el, 'Comment sent ✓'); });
-(async () => { let db = null; try { db = window.claude && await window.claude.use('db'); } catch (e) {}
-  if (!db) { dbState = 'local'; try { Object.assign(REV, JSON.parse(localStorage.getItem('helpReview') || '{}')); } catch (e) {} paintRV(); return; }
-  DB = db; const timer = setTimeout(() => { if (dbState === 'connecting') { dbState = 'local'; summary(); } }, 10000);
-  db.collection('reviews').onSnapshot(snap => { clearTimeout(timer); dbState = 'ok'; for (const d of snap.docs) { const v = d.data(); if (v && v.block) REV[v.block] = {status: v.status || null, comments: v.comments || [], label: v.label}; }
-    document.querySelectorAll('[data-rv]').forEach(paintOne); summary(); }, () => { clearTimeout(timer); dbState = 'local'; DB = null; summary(); });
-})();
 
 function restoreChat(){
   var KEY = 'helpchat.log', OPEN = 'helpchat.open', btn = document.getElementById('sb-chat');
