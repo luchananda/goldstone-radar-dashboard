@@ -241,7 +241,7 @@
            <b>approve or reject</b> every dataset to decide what goes into the obsfile.</p>
         <div style="margin-top:16px;font-size:13px">
           <span style="color:#8ecae6">🔭 Working on a specific target?</span>
-          <input class="tgt-input" placeholder="e.g. Florence" data-tip="Type your target's name; it appears across the dashboard title. (Preview — not saved here.)">
+          <input class="tgt-input" placeholder="e.g. 2000 CO101" data-tip="Type your target's name; it appears across the dashboard title. (Preview — not saved here.)">
           <button class="lbtn" style="padding:6px 14px" data-tip="Preview only — in the app this saves the target name.">Set name</button>
         </div>
       </div>
@@ -317,7 +317,7 @@
   <div class="app-shell">
     <div id="header">
       <h1 id="app-title" data-tip="The target you're working on (set in Settings). It appears in the title and across the dashboard, and tags the obsfiles and saved records.">
-        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect Delay‑Doppler observations for Florence</span></h1>
+        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect Delay‑Doppler observations for 2000 CO101</span></h1>
       <span class="pill">preview</span>
       <div id="mode-switch" data-tip="Switch the whole dashboard between CW (Doppler spectra) and Delay-Doppler (FITS images). Each mode runs its own pipeline and shows its own viewer; both feed the single combined obsfile.">
 
@@ -396,7 +396,7 @@
       <div class="gutter" id="gutter-row"></div>
       <!-- masterlog -->
       <div class="panel" id="masterlog-panel">
-        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the non-CW / delay-Doppler rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the Florence header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (delay‑Doppler, no CW)</div>
+        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the non-CW / delay-Doppler rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (delay‑Doppler, no CW)</div>
         <div class="panel-body" style="padding:0">
           <table>
             <thead><tr><th>✓</th><th>#</th><th>DOY</th><th>UTC Start → End</th><th>Setup</th><th>Runs</th></tr></thead>
@@ -428,7 +428,7 @@
           </table>
         </div>
         <div class="panel-body" id="pb-obs" style="display:none">
-          <pre class="obsfile-text">{DATA FILE FOR SHAPE .obs  Source: Florence_Goldstone_dd.obs}
+          <pre class="obsfile-text">{DATA FILE FOR SHAPE .obs  Source: CO101_Goldstone_dd.obs}
 
               30 {number of sets}
 
@@ -488,7 +488,7 @@ doppler {set type}
   <div class="app-shell">
     <div id="header">
       <h1 id="app-title" data-tip="The target you're working on (set in Settings). It appears in the title and across the dashboard, and tags the obsfiles and saved records.">
-        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect CW observations for Florence</span></h1>
+        <span class="t-name">📡 Goldstone Radar Data Dashboard</span><span class="t-sub">See &amp; Inspect CW observations for 2000 CO101</span></h1>
       <span class="pill">preview</span>
       <div id="mode-switch" data-tip="Switch the whole dashboard between CW (Doppler spectra) and Delay-Doppler (FITS images). Each mode runs its own pipeline and shows its own viewer; both feed the single combined obsfile.">
 
@@ -542,7 +542,7 @@ doppler {set type}
       </div>
       <div class="gutter" id="gutter-row"></div>
       <div class="panel" id="masterlog-panel">
-        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the CW rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the Florence header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (CW only)</div>
+        <div class="panel-title" data-tip="The observing log the pipeline reads to know which datasets exist (here, the CW rows). Format: a comma-separated CSV with a header row (UTF-8). Columns are read by name (case-insensitive) so order is flexible; the header is: date, doy, setup, ncoh, code, bandwidth, osod, fft, delta_f, offset, runs, utc_start, utc_end, row_note, masterlog_notes, ghost_folder_path, start_hhmmss, end_hhmmss. It must be a .csv (commas) — not tab-delimited or plain .txt.">📋 Masterlog (CW only)</div>
         <div class="panel-body" style="padding:0">
           <table>
             <thead><tr><th>✓</th><th>#</th><th>DOY</th><th>UTC Start → End</th><th>Setup</th><th>Runs</th></tr></thead>
@@ -633,7 +633,7 @@ doppler {set type}
 <div id="awesome-modal" class="modal-back" onclick="if(event.target===this)closeAwesome()">
   <div class="modal-card">
     <h3>⭐ Awesome Data</h3>
-    <div style="font-size:12px;color:var(--muted)">map.20170829…p1.fits  (Florence, DD)</div>
+    <div style="font-size:12px;color:var(--muted)">map.20170829…p1.fits  (example, DD)</div>
     <label>Image-quality code <span style="color:var(--muted)">(team radar rating)</span></label>
     <select id="pv-q" onchange="pvShape()">
       <option value="">— choose 1–5 —</option>
@@ -663,7 +663,7 @@ doppler {set type}
 <div id="cw-awesome-modal" class="modal-back" onclick="if(event.target===this)closeCwAwesome()">
   <div class="modal-card">
     <h3>⭐ Awesome Data — CW spectrum</h3>
-    <div style="font-size:12px;color:var(--muted)">DOY 241 · cw · OC (law 2)  (Florence)</div>
+    <div style="font-size:12px;color:var(--muted)">DOY 241 · cw · OC (law 2)  (example)</div>
     <p style="font-size:12px;color:var(--muted);margin:10px 0 4px">Captured from the interactive spectrum
       — click the <b>left</b> and <b>right</b> edges of the echo (the same clicks you use to set the CW signal limits):</p>
     <table style="width:100%;font-size:12.5px">
@@ -692,15 +692,15 @@ doppler {set type}
   <div class="modal-card" style="max-width:520px">
     <h3>⚙ Settings — data paths</h3>
     <p style="font-size:12px;color:var(--muted);margin:6px 0 2px">Saved once (to <code>data/config.json</code>) and reused every launch.
-      Both modes are configured here. <i>Preview — fields are shown filled with the Florence example; nothing is saved.</i></p>
+      Both modes are configured here. <i>Preview — fields are shown filled with the 2000 CO101 example; nothing is saved.</i></p>
     <label>Asteroid name</label>
-    <input value="Florence" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <input value="2000 CO101" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
     <label>CW · Run directory <span style="color:var(--muted)">(folder that contains ./proc)</span></label>
     <input value="…/Goldstone/SEND" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
     <label>CW · Masterlog CSV</label>
     <input value="…/SEND/obsfmkr_masterlogwithghost.csv" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
     <label>CW · Pipeline &amp; Marshall scripts &nbsp;·&nbsp; Ephemeris .eph</label>
-    <input value="v1cw_goldstone_obs_file_maker.py · Goldstone_CW_v6.py · florence.eph" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
+    <input value="v1cw_goldstone_obs_file_maker.py · Goldstone_CW_v6.py · ephemeris.eph" disabled style="width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 8px">
     <label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input type="checkbox" checked disabled>
       Delay-Doppler reuses CW's run dir, masterlog &amp; proc root</label>
     <label>DD · SAOImage DS9 path <span style="color:var(--muted)">(required for delay-Doppler)</span></label>
